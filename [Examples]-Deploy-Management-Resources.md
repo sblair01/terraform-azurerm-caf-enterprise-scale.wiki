@@ -34,6 +34,9 @@ If upgrading to a later version of this module, make sure to run `terraform init
 To initiate the resource creation,  `deploy_managagement_resources` must be set to true. The  `subscription_id_management` is a required variable so that the resources have somewhere to land. Enabling these two variables will deploy ~200 resources mostly consisting of Deploy if Not Exist policies and RBAC permissions.
 
 ## Example root module
+This example will deploy resources for centrally managing the Enterprise Scale Landing Zone with default configurations that can be adjusted once you are up and going in the subscription specified:
+
+
 ```hcl
     data "azurerm_client_config" current {}
 
