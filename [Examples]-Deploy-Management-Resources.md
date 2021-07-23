@@ -16,18 +16,6 @@ This page describes how to deploy Enterprise-scale management resources custom c
 
 
 
-
-
-The module then goes onto configure Deploy if Not Exist policies to enable features within Log Analytics and Sentinel including
-but not limited to:
-* enabling monitoring for arc
-* enabling monitoring for vms
-* enabling monitoring for vmss
-* enabling defender for dns
-* much more...
-
-
-
 > PREREQUISITE: Ensure the module version is set version  0.2.0 or greater
 ```hcl
      module "enterprise_scale" {
