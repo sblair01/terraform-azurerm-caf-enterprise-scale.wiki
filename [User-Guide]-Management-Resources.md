@@ -5,6 +5,19 @@ This brings the benefit of being able to manage the full lifecycle of these reso
 
 ![Enterprise-scale Management Landing Zone Architecture][TFAES-Management]
 
+# Deploying Management Resources
+
+This document aims to provide prescriptive guidance on how to leverage the provided management module to assist in deploying a management subscription geared towards production workloads, incorporating key resources for central management of the platform - a core design design principle for Enterprise-Scale landing zones.
+As the platform continues to expand, securing, logging, and monitoring from a central location is key to maintaining overarching, large scale management.
+
+A dedicated log analytics will aggregate logs such as user access, performance, network flow, amongst others to store and parse automatically whenever a new landing zone is created.
+
+In addition, the ability to deploy threat manager, patch systems, monitor resource health, and remediate issues are also key in making sure that there is a consistent set of standards across the landing zone for ease of operational visibility and governance.
+
+The Terraform Module for Cloud Adoption Framework Enterprise-scale facilitates the creation of management resources in a dedicated Management subscription whose account is provided by the user in the code. This module makes use of many `DeployIfNotExists` policies to create Azure Security Center (ASC), Log Analytics, and an Automation Account with a Linked Service.
+
+Management resources created by these policies are outside the scope of terraform, so these resources may still exists if running terraform-destroy. It is recommended to deploy all the resources in a single, uniform resource group for ease of deletion if from that scope.
+
 ## Resource types
 
 The following resource types are deployed and managed by this module when the Management resources capabilities are enabled:
