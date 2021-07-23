@@ -39,7 +39,7 @@
 [//]: # "************************"
 [//]: # "INSERT LINK LABELS BELOW"
 [//]: # "************************"
-<<<<<<< HEAD
+
 
 [wiki_home]:                                  ./Home "Wiki - Home"
 [wiki_user_guide]:                            ./User-Guide "Wiki - User Guide"
