@@ -1,12 +1,20 @@
 ## Overview
 
-This page describes how to deploy Enterprise-scale management resources custom configuration, including guidance on how to apply Log Analytics and Azure Security Center preferences. In this example, we take a default configuration and make the following code changes:
-
+This page describes how to deploy Enterprise-scale management resources custom configuration, including guidance on how to apply Log Analytics and Azure Security Center preferences. The following resources are deployed with this module:
 
 * resource group
 * log analytics workspace
 * automation account
 * linked service to the analytics automation account
+
+
+### Enable and configure management resources (Level 200)
+- Set and enable the `configure_management_resources`  variable
+- Add parameters for enabling/disabling management resources
+- Add parameters to set location and resource tags
+- Create custom configurations for Log Analytics and ASC
+
+
 
 
 
