@@ -51,6 +51,7 @@ This example will deploy resources for centrally managing the Enterprise Scale L
     }
 
 ```
+> NOTE: If deploying the module as part of code that deploys multiple subscriptions (e.g core landing zone - identity, connectivity), the subscription_id's should be set as their own local variables under separate providers. This is covered in the advanced examples found here: ./%5BExamples%5D-Multi-Subscription-Deployment.md 
 
 The module allows for further configuration of log analytics and azure security center by setting the `configure_management_resources` variable.
 This configuration requires three mandatory variables:
