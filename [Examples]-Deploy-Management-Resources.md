@@ -1,79 +1,39 @@
 ## Overview
 
-This page describes how to deploy Enterprise-scale management resources providing guidance on how to configure Log Analytics and Azure Security Center preferences. The following resources are deployed with this module:
+This page describes how to deploy Enterprise-scale with the [Management resources][] created in the current Subscription context and using the default configuration settings.
 
-* resource group
-* log analytics workspace
-* automation account
-* linked service to the analytics automation account
+In this example, we take a default configuration and make the following changes:
 
+- Enable  `deploy_management_resources` which enable the creation of all Management resources. This includes:
+  - Resource Group to contain all Management resources.
+  - Log Analytics workspace to use for centralised logging.
+  - Automation Account to enable additional capabilities as part of the included Solutions for Azure Monitor.
+  - Recommended Solutions for Azure Monitor.
+- Set the `subscription_id_management` value to ensure policies are updated with the correct values.
 
-### Enable and configure management resources (Level 200)
-- Set and enable the `configure_management_resources`  variable
-- Add parameters for enabling/disabling management resources
-- Add parameters to set location and resource tags
-- Create custom configurations for Log Analytics and ASC
+The module updates the `parameters` and `enforcement_mode` for a number of Policy Assignments, to enable features within Log Analytics and Sentinel including but not limited to:
+- Enable monitoring for devices managed through Azure Arc;
+- Enable monitoring for VMs;
+- Enable monitoring for VMSS;
+- Enable Azure Defender for various supported services;
+- much more...
 
+> IMPORTANT: Ensure the module version is set to the latest, and don't forget to run `terraform init` if upgrading to a later version of the module.
 
-
-> PREREQUISITE: Ensure the module version is set version  0.2.0 or greater
-```hcl
-     module "enterprise_scale" {
-      source = "Azure/caf-enterprise-scale/azurerm"
-      version = "0.4.0"
-
-     }
-```
-
-If upgrading to a later version of this module, make sure to run `terraform init`
-
-To initiate the resource creation,  `deploy_managagement_resources` must be set to true. The  `subscription_id_management` is a required variable so that the resources have somewhere to land. Enabling these two variables will deploy ~200 resources mostly consisting of Deploy if Not Exist policies and RBAC permissions.
+![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/Azure/terraform-azurerm-caf-enterprise-scale?style=flat-square)
 
 ## Example root module
-This example will deploy resources for centrally managing the Enterprise Scale Landing Zone with default configurations that can be adjusted once you are up and going in the subscription specified:
 
+To create the Management resources, `deploy_managagement_resources` must be set to `true`, and the `subscription_id_management` is also required.
 
-```hcl
-    data "azurerm_client_config" current {}
+To keep this example simple, the root module for this example is based on a single file:
 
-    module "enterprise_scale" {
-      source = "Azure/caf-enterprise-scale/azurerm"
-
-      version = "0.4.0"
-
-
-    root_parent_id = data.azurerm_client_config.current.tenant_id
-    root_id = "var.root_id" 
-    root_name = "var.root_name"
-    deploy_management_resources = "true" 
-    subscription_id_management = var.subscription_id_management" //Required variable
-    
-    }
-
-```
-> NOTE: If deploying the module as part of code that deploys multiple subscriptions (e.g core landing zone - identity, connectivity), the subscription_id's should be set as their own local variables under separate providers. This is covered in the advanced examples found here: ./%5BExamples%5D-Multi-Subscription-Deployment.md 
-
-The module allows for further configuration of log analytics and azure security center by setting the `configure_management_resources` variable.
-This configuration requires three mandatory variables:
-     location: where the resource group will be deployed
-     advanced:  [tbd]
-     tags: add any specific tag that the resources permit
-
-For this configuration you must pass in both log analytics and security center. If you want to disable
-either or both of these resources, set the enabled flag to *false*.
+**`main.tf`**
 
 ```hcl
-    settings = {
-      log_analytics = {
-        enabled = false
-     }
-```
-If you've already deployed management resources, this will allow you to enable or disable specific parameters.
-Every parameter set to true will create new principal id's that will force replacement in place of the existing
-roles and policies to reassign them to the log analytics and sentinel resources specified. Likewise, if set to false, existing configurations will be removed.  
+# We strongly recommend using the required_providers block to set the
+# Azure Provider source and version being used.
 
-If location is not specified, the resources will default to *eastus*
-```hcl
 terraform {
   required_providers {
     azurerm = {
@@ -87,87 +47,48 @@ provider "azurerm" {
   features {}
 }
 
-    #Pull current Tenant ID from connection settings and store to data source
-    
-    data "azurerm_client_config" core {}
+# You can use the azurerm_client_config data resource to dynamically
+# extract the current Tenant ID from your connection settings.
 
-    module "enterprise_scale" {
-      source = "Azure/caf-enterprise-scale/azurerm"
-      version = "0.4.0"
+data "azurerm_client_config" "core" {}
 
-    root_parent_id = data.azurerm_client_config.current.tenant_id
-    root_id = "var.root_id" 
-    root_name = "var.root_name"
-    deploy_management_resources = "true"
-    subscription_id_management = [] 
-    configure_management_resources = {
-        settings = {
-      log_analytics = {
-        enabled = true
-        config = {
-          retention_in_days                           = 30
-          enable_monitoring_for_arc                   = true
-          enable_monitoring_for_vm                    = true
-          enable_monitoring_for_vmss                  = true
-          enable_solution_for_agent_health_assessment = true
-          enable_solution_for_anti_malware            = false
-          enable_solution_for_azure_activity          = true
-          enable_solution_for_change_tracking         = true
-          enable_solution_for_service_map             = false
-          enable_solution_for_sql_assessment          = true
-          enable_solution_for_updates                 = true
-          enable_solution_for_vm_insights             = true
-          enable_sentinel                             = true
-        }
-      }
-      security_center = {
-        enabled = true
-        config = {
-          email_security_contact             = "email@replace_me.com"
-          enable_defender_for_acr            = true
-          enable_defender_for_app_services   = true
-          enable_defender_for_arm            = true
-          enable_defender_for_dns            = true
-          enable_defender_for_key_vault      = true
-          enable_defender_for_kubernetes     = false
-          enable_defender_for_servers        = true
-          enable_defender_for_sql_servers    = true
-          enable_defender_for_sql_server_vms = true
-          enable_defender_for_storage        = true
-        }
-      }
-        }
-    location = "eastus"
-      advanced = null
-      tags     = null
-      }
-    }
-```
-You should now have a deployment as seen below
+# Call the caf-enterprise-scale module directly from the Terraform Registry
+# pinning to the latest version
 
-![Deploy-Default-Configuration](./media/examples-deploy-management-resources.png)
+module "enterprise_scale" {
+  source  = "Azure/caf-enterprise-scale/azurerm"
+  version = "0.4.0"
 
-IMPORTANT: Log Analytics and Security Center policies must enabled in order to deploy
-
-If you are using an `archetype_exclusion_root.json` in your code, make sure to  not disable Log Analytics or Security Center policies when using this module. ASC and Log Analytics will fail to deploy if the required policies are not in place. Here is an example of an exclusion that will not deploy Log Analytics or Security Center:
-
-```json
-{
-  "exclude_es_root": {
-    "policy_assignments": [
-      "Deploy-ASC-Monitoring",
-      "Deploy-ASC-Defender",
-      "Deploy-Log-Analytics"
-    ],
-    "policy_definitions": [],
-    "policy_set_definitions": [],
-    "role_definitions": [],
-    "archetype_config": {
-      "parameters": {},
-      "access_control": {}
-    }
+  providers = {
+    azurerm              = azurerm
+    azurerm.connectivity = azurerm
+    azurerm.management   = azurerm
   }
+
+  root_parent_id = data.azurerm_client_config.core.tenant_id
+  root_id        = "myorg"
+  root_name      = "My Organization"
+
+  deploy_management_resources    = true
+  subscription_id_management     = data.azurerm_client_config.core.subscription_id
+
 }
 ```
 
-The module will see that it's not allowed to assign the required policies and will **not** create the resources. This follows the Enterprise Scale principle of governance by default ensuring that deploy if not exist create the resources and their required dependencies automatically.
+## **Deployed Management Groups**
+
+![Deploy-Default-Configuration](./media/examples-deploy-default-configuration.png)
+
+You have successfully created the default Management Group resource hierarchy, along with the recommended Azure Policy and Access control (IAM) settings for Enterprise-scale.
+
+> TIP: The exact number of resources created depends on the module configuration, but you can expect upwards of 200 resources to be created by this module for a default installation.
+
+## **Deployed Management resources**
+
+*\<image coming soon\>*
+
+You have also successfully created the default set of Management resources in your current Subscription context.
+
+## Next steps
+
+Go to our next example to learn how to deploy the [Management resources with custom settings](./%5BExamples%5D-Deploy-Custom-Management-Resources).
